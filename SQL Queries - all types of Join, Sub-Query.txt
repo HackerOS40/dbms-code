@@ -1,0 +1,64 @@
+-- STEP 1: Create sample tables
+CREATE TABLE Students (
+    StudentID NUMBER PRIMARY KEY,
+    Name VARCHAR2(50),
+    Age NUMBER
+);
+
+CREATE TABLE Courses (
+    CourseID NUMBER PRIMARY KEY,
+    CourseName VARCHAR2(50)
+);
+
+CREATE TABLE Enrollments (
+    StudentID NUMBER,
+    CourseID NUMBER,
+    Grade VARCHAR2(5)
+);
+
+-- STEP 2: Insert sample data
+INSERT INTO Students VALUES (1, 'Amit', 20);
+INSERT INTO Students VALUES (2, 'Neha', 21);
+INSERT INTO Students VALUES (3, 'Ravi', 19);
+INSERT INTO Students VALUES (4, 'Sneha', 22);
+
+INSERT INTO Courses VALUES (101, 'Database');
+INSERT INTO Courses VALUES (102, 'Networking');
+INSERT INTO Courses VALUES (103, 'AI');
+
+INSERT INTO Enrollments VALUES (1, 101, 'A');
+INSERT INTO Enrollments VALUES (2, 101, 'B');
+INSERT INTO Enrollments VALUES (2, 103, 'A');
+INSERT INTO Enrollments VALUES (3, 102, 'C');
+
+COMMIT;
+SELECT s.Name, c.CourseName, e.Grade
+FROM Students s
+INNER JOIN Enrollments e ON s.StudentID = e.StudentID
+INNER JOIN Courses c ON e.CourseID = c.CourseID;
+SELECT s.Name, c.CourseName
+FROM Students s
+LEFT JOIN Enrollments e ON s.StudentID = e.StudentID
+LEFT JOIN Courses c ON e.CourseID = c.CourseID;
+SELECT s.Name, c.CourseName
+FROM Students s
+RIGHT JOIN Enrollments e ON s.StudentID = e.StudentID
+RIGHT JOIN Courses c ON e.CourseID = c.CourseID;
+SELECT s.Name, c.CourseName
+FROM Students s
+FULL OUTER JOIN Enrollments e ON s.StudentID = e.StudentID
+FULL OUTER JOIN Courses c ON e.CourseID = c.CourseID;
+SELECT s.Name, c.CourseName
+FROM Students s
+CROSS JOIN Courses c;
+SELECT Name
+FROM Students
+WHERE StudentID IN (
+    SELECT StudentID FROM Enrollments
+    WHERE CourseID = (SELECT CourseID FROM Courses WHERE CourseName = 'Database')
+);
+SELECT Name
+FROM Students
+WHERE StudentID IN (
+    SELECT StudentID FROM Enrollments WHERE Grade = 'A'
+);

@@ -1,0 +1,193 @@
+------------------------------------------------------
+-- Step 1: Create Sample Tables
+------------------------------------------------------
+CREATE TABLE Students (
+    StudentID NUMBER PRIMARY KEY,
+    Name VARCHAR2(50),
+    Age NUMBER
+);
+
+CREATE TABLE Courses (
+    CourseID NUMBER PRIMARY KEY,
+    CourseName VARCHAR2(50)
+);
+
+CREATE TABLE Enrollments (
+    StudentID NUMBER,
+    CourseID NUMBER,
+    Grade VARCHAR2(5)
+);
+
+------------------------------------------------------
+-- Step 2: Insert Sample Data
+------------------------------------------------------
+INSERT INTO Students VALUES (1, 'Amit', 20);
+INSERT INTO Students VALUES (2, 'Neha', 21);
+INSERT INTO Students VALUES (3, 'Ravi', 19);
+INSERT INTO Students VALUES (4, 'Sneha', 22);
+
+INSERT INTO Courses VALUES (101, 'Database');
+INSERT INTO Courses VALUES (102, 'Networking');
+INSERT INTO Courses VALUES (103, 'AI');
+
+INSERT INTO Enrollments VALUES (1, 101, 'A');
+INSERT INTO Enrollments VALUES (2, 101, 'B');
+INSERT INTO Enrollments VALUES (2, 103, 'A');
+INSERT INTO Enrollments VALUES (3, 102, 'C');
+
+COMMIT;
+
+------------------------------------------------------
+-- QUERY 1: INNER JOIN
+-- Show students with their enrolled courses and grades
+------------------------------------------------------
+SELECT s.Name, c.CourseName, e.Grade
+FROM Students s
+INNER JOIN Enrollments e ON s.StudentID = e.StudentID
+INNER JOIN Courses c ON e.CourseID = c.CourseID;
+
+-- OUTPUT:
+-- Name   | CourseName | Grade
+-- Amit   | Database   | A
+-- Neha   | Database   | B
+-- Neha   | AI         | A
+-- Ravi   | Networking | C
+
+------------------------------------------------------
+-- QUERY 2: LEFT JOIN
+-- Show all students and their courses (if any)
+------------------------------------------------------
+SELECT s.Name, c.CourseName
+FROM Students s
+LEFT JOIN Enrollments e ON s.StudentID = e.StudentID
+LEFT JOIN Courses c ON e.CourseID = c.CourseID;
+
+-- OUTPUT:
+-- Amit  | Database
+-- Neha  | Database
+-- Neha  | AI
+-- Ravi  | Networking
+-- Sneha | NULL
+
+------------------------------------------------------
+-- QUERY 3: RIGHT JOIN
+-- Show all courses and students enrolled
+------------------------------------------------------
+SELECT s.Name, c.CourseName
+FROM Students s
+RIGHT JOIN Enrollments e ON s.StudentID = e.StudentID
+RIGHT JOIN Courses c ON e.CourseID = c.CourseID;
+
+-- OUTPUT:
+-- Amit  | Database
+-- Neha  | Database
+-- Neha  | AI
+-- Ravi  | Networking
+
+------------------------------------------------------
+-- QUERY 4: FULL OUTER JOIN
+-- Show all students and all courses (matched or not)
+------------------------------------------------------
+SELECT s.Name, c.CourseName
+FROM Students s
+FULL OUTER JOIN Enrollments e ON s.StudentID = e.StudentID
+FULL OUTER JOIN Courses c ON e.CourseID = c.CourseID;
+
+-- OUTPUT:
+-- Amit  | Database
+-- Neha  | Database
+-- Neha  | AI
+-- Ravi  | Networking
+-- Sneha | NULL
+
+------------------------------------------------------
+-- QUERY 5: CROSS JOIN
+-- Show every student with every course (Cartesian product)
+------------------------------------------------------
+SELECT s.Name, c.CourseName
+FROM Students s
+CROSS JOIN Courses c;
+
+-- OUTPUT (12 rows total)
+-- Amit  | Database
+-- Amit  | Networking
+-- Amit  | AI
+-- Neha  | Database
+-- Neha  | Networking
+-- Neha  | AI
+-- Ravi  | Database
+-- Ravi  | Networking
+-- Ravi  | AI
+-- Sneha | Database
+-- Sneha | Networking
+-- Sneha | AI
+
+------------------------------------------------------
+-- QUERY 6: SUBQUERY (Find Students with 'A' Grade)
+------------------------------------------------------
+SELECT Name
+FROM Students
+WHERE StudentID IN (
+    SELECT StudentID FROM Enrollments WHERE Grade = 'A'
+);
+
+-- OUTPUT:
+-- Amit
+-- Neha
+
+------------------------------------------------------
+-- QUERY 7: SUBQUERY (Find Courses Not Yet Enrolled By Any Student)
+------------------------------------------------------
+SELECT CourseName
+FROM Courses
+WHERE CourseID NOT IN (
+    SELECT CourseID FROM Enrollments
+);
+
+-- OUTPUT (if any course has no students):
+-- (No rows currently — all courses have enrollments)
+
+------------------------------------------------------
+-- QUERY 8: CREATE A VIEW (Students and Their Grades)
+------------------------------------------------------
+CREATE OR REPLACE VIEW StudentGrades AS
+SELECT s.Name, c.CourseName, e.Grade
+FROM Students s
+JOIN Enrollments e ON s.StudentID = e.StudentID
+JOIN Courses c ON e.CourseID = c.CourseID;
+
+-- View created successfully
+
+------------------------------------------------------
+-- QUERY 9: SELECT FROM VIEW
+------------------------------------------------------
+SELECT * FROM StudentGrades;
+
+-- OUTPUT:
+-- Name  | CourseName | Grade
+-- Amit  | Database   | A
+-- Neha  | Database   | B
+-- Neha  | AI         | A
+-- Ravi  | Networking | C
+
+------------------------------------------------------
+-- QUERY 10: UPDATE USING DML
+-- Update Ravi’s grade to B in Networking
+------------------------------------------------------
+UPDATE Enrollments
+SET Grade = 'B'
+WHERE StudentID = 3 AND CourseID = 102;
+
+COMMIT;
+
+------------------------------------------------------
+-- QUERY 11: DELETE USING DML
+-- Remove Sneha from Students
+------------------------------------------------------
+DELETE FROM Students WHERE Name = 'Sneha';
+COMMIT;
+
+------------------------------------------------------
+-- QUERY 12: Final View Output After Changes
+------------------------------------------------------
+SELECT * FROM StudentGrades;

@@ -1,0 +1,46 @@
+-- Step 1: Create table to store results
+CREATE TABLE areas (
+    radius NUMBER,
+    area   NUMBER
+);
+
+-- Step 2: PL/SQL block to calculate and insert area values
+DECLARE
+    v_area   NUMBER;
+BEGIN
+    -- Loop through radius values from 5 to 9
+    FOR r IN 5..9 LOOP
+        -- Formula: π * r²
+        v_area := 3.14159 * r * r;
+
+        -- Insert into table
+        INSERT INTO areas (radius, area)
+        VALUES (r, v_area);
+
+        -- Display output
+        DBMS_OUTPUT.PUT_LINE('Radius: ' || r || ' | Area: ' || v_area);
+    END LOOP;
+
+    COMMIT;
+END;
+/
+-- Step 3: View results
+SELECT * FROM areas;
+
+
+
+Output:
+
+Radius: 5 | Area: 78.53975
+Radius: 6 | Area: 113.09724
+Radius: 7 | Area: 153.93791
+Radius: 8 | Area: 201.06176
+Radius: 9 | Area: 254.46879
+
+    RADIUS	 AREA
+---------- ----------
+	 5   78.53975
+	 6  113.09724
+	 7  153.93791
+	 8  201.06176
+	 9  254.46879
